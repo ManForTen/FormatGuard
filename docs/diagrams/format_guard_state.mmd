@@ -1,0 +1,23 @@
+stateDiagram-v2
+    [*] --> Authentication
+    Authentication --> Rejected: неправильный токен / 401
+    Authentication --> Input: служебный токен
+    Input --> Rejected: HTTP-лимит / контракт / 413 или 422
+    Input --> Detection: принятый объект
+    Detection --> Block: неизвестен / повреждён / неоднозначен / ошибка
+    Detection --> Policy: распознан
+    Policy --> Block: запрещён или не совпадает
+    Policy --> Match: разрешён и совпадает
+    Match --> Audit
+    Block --> Audit
+    Audit --> Validator: MATCH и событие доставлено
+    Audit --> Quarantine: BLOCK или аудит недоступен
+    Validator --> Stored: подтверждены MAIN и VALID
+    Validator --> Blocked: подтверждён QUARANTINE
+    Quarantine --> Blocked: подтверждён QUARANTINE
+    Validator --> Unconfirmed: ошибка / HTTP 503
+    Quarantine --> Unconfirmed: ошибка / HTTP 503
+    Rejected --> [*]
+    Stored --> [*]
+    Blocked --> [*]
+    Unconfirmed --> [*]
