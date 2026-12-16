@@ -9,3 +9,5 @@ lxml==5.4.0
 psycopg[binary]==3.2.9
 minio==7.2.15
 python-multipart==0.0.20
+Django==5.2.20
+whitenoise==6.12.0

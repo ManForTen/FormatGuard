@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|default:"Format Guard" }} · Format Guard</title>
+<link rel="stylesheet" href="{% static 'portal/app.css' %}"><link rel="stylesheet" href="{% static 'portal/layout.css' %}"><script src="{% static 'portal/app.js' %}" defer></script></head>
+<body data-page="{{ section }}" data-admin="{{ user.is_staff|yesno:'true,false' }}">
+<a class="skip-link" href="#content">Перейти к содержимому</a>
+<aside class="sidebar"><a href="/" class="brand"><span class="brand-mark">F<span>G</span></span><span>Format Guard<small>Контроль входных данных</small></span></a>
+<div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+<nav aria-label="Основная навигация">
+<a href="/" {% if section == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">◫</span> Обзор защиты</a>
+<a href="/checks/" {% if section == 'checks' %}aria-current="page"{% endif %}><span aria-hidden="true">↥</span> Проверка файлов</a>
+<a href="/storage/" {% if section == 'storage' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Хранилища</a>
+{% if user.is_staff %}<a href="/events/" {% if section == 'events' %}aria-current="page"{% endif %}><span aria-hidden="true">≡</span> Журнал событий</a>
+<a href="/rules/" {% if section == 'rules' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙</span> Правила проверки</a>{% endif %}
+</nav>
+<div class="sidebar-bottom"><span class="mini-label">ПРИНЦИП ЗАЩИТЫ</span><strong>Fail Closed</strong><p>Запись разрешена только после подтверждённых проверок.</p><span class="version">Учебный прототип · 03</span></div></aside>
+<div class="workspace"><header class="topbar"><span class="breadcrumb">Платформа безопасности <span>/</span> {{ title }}</span><div class="account"><span class="avatar">{{ user.username|first|upper }}</span><span>{{ user.username }}<small>{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</small></span><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button" type="submit">Выйти</button></form></div></header>
+<main id="content"><div class="page-heading"><div><div class="eyebrow">FORMAT GUARD / {% if user.is_staff %}ВСЁ ПРИЛОЖЕНИЕ{% else %}МОИ ОБЪЕКТЫ{% endif %}</div><h1>{{ title }}</h1></div>{% block actions %}{% endblock %}</div>
+<div id="notice" class="notice" role="alert" hidden></div>{% block content %}{% endblock %}
+<footer>Format Guard <span>Содержимое важнее расширения.</span></footer></main></div>
+</body></html>
