@@ -1,0 +1,17 @@
+flowchart LR
+    User[Пользователь / администратор] -->|REST, роль пользователя| I[Ingestion FastAPI]
+    I -->|служебный токен| G[Format Guard: механизм защиты]
+    G -->|MATCH + HMAC Guard| V[Schema Validator FastAPI]
+    G -->|BLOCK + HMAC Guard| R[Storage Router FastAPI]
+    V -->|HMAC Guard + HMAC Validator| R
+    R -->|MATCH + VALID| M[(MinIO MAIN)]
+    R -->|BLOCK или INVALID| Q[(MinIO QUARANTINE)]
+    I -->|правила: только admin| V
+    I --> A[Audit & Alert FastAPI]
+    G --> A
+    V --> A
+    R --> A
+    A --> P[(PostgreSQL: аудит и уведомления)]
+    V --> P2[(PostgreSQL: версии правил)]
+    R --> P3[(PostgreSQL: подтверждения записи)]
+    style G fill:#ffe4cc,stroke:#bf5800,stroke-width:3px

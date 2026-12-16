@@ -1,0 +1,44 @@
+# Infrastructure only. Application services run as real local processes in tests/e2e.
+name: formatguard-integration
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: formatguard
+      POSTGRES_USER: formatguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env.integration first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U formatguard -d formatguard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [integration]
+  minio:
+    # Community distribution of the MinIO release; pinned to the tested digest.
+    image: ghcr.io/coollabsio/minio:RELEASE.2025-04-22T22-12-26Z@sha256:a4938f37f1be1841b8e7b627ad0207b265345fd0d063e42d7410c78af0e63e68
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Generate .env.integration first}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Generate .env.integration first}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-59000}:9000"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [integration]
+volumes:
+  postgres-data:
+  minio-data:
+networks:
+  integration:
+    # Local Python processes need published loopback ports. This is a test network;
+    # the full application deployment will use a separate internal-only network.
+    driver: bridge

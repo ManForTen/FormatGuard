@@ -2,3 +2,4 @@
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+markers = ["e2e: real PostgreSQL, MinIO and five HTTP processes; set RUN_E2E=1"]
