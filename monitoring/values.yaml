@@ -1,0 +1,151 @@
+fullnameOverride: fg-stack
+defaultRules:
+  create: false
+kubeApiServer:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+coreDns:
+  enabled: false
+kubelet:
+  serviceMonitor:
+    kubelet: false
+    probes: false
+    cAdvisor: true
+    interval: 15s
+    tlsConfig:
+      insecureSkipVerify: false
+      serverName: format-guard
+      ca:
+        configMap: {name: kubelet-ca, key: ca.crt}
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+  serviceMonitor:
+    selfMonitor: false
+  resources:
+    requests: {cpu: 40m, memory: 72Mi}
+    limits: {cpu: 400m, memory: 256Mi}
+  prometheusConfigReloader:
+    resources:
+      requests: {cpu: 5m, memory: 16Mi}
+      limits: {cpu: 100m, memory: 64Mi}
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 10s
+    retention: 12h
+    retentionSize: 1GB
+    serviceDiscoveryRole: EndpointSlice
+    podMetadata:
+      labels: {fg-scraper: prometheus}
+    serviceMonitorNamespaceSelector: &local
+      matchLabels: {kubernetes.io/metadata.name: monitoring}
+    ruleNamespaceSelector: *local
+    podMonitorNamespaceSelector: *local
+    resources:
+      requests: {cpu: 150m, memory: 320Mi}
+      limits: {cpu: 800m, memory: 640Mi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: {storage: 2Gi}
+alertmanager:
+  alertmanagerSpec:
+    retention: 12h
+    resources:
+      requests: {cpu: 20m, memory: 40Mi}
+      limits: {cpu: 200m, memory: 128Mi}
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: {storage: 256Mi}
+  config:
+    route:
+      receiver: local
+      routes: []
+      group_by: [alertname]
+    receivers:
+      - name: local
+kube-state-metrics:
+  collectors: [pods, deployments, statefulsets, nodes, persistentvolumeclaims]
+  resources:
+    requests: {cpu: 20m, memory: 48Mi}
+    limits: {cpu: 250m, memory: 160Mi}
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+grafana:
+  admin:
+    existingSecret: fg-grafana-admin
+  defaultDashboardsEnabled: false
+  testFramework:
+    enabled: false
+  sidecar:
+    dashboards: {enabled: false}
+    datasources: {enabled: false}
+  initChownData:
+    enabled: false
+  serviceMonitor:
+    enabled: false
+  persistence:
+    enabled: true
+    size: 512Mi
+  deploymentStrategy:
+    type: Recreate
+  resources:
+    requests: {cpu: 150m, memory: 288Mi}
+    limits: {cpu: 1200m, memory: 768Mi}
+  env:
+    GOMAXPROCS: "2"
+  readinessProbe:
+    timeoutSeconds: 5
+  grafana.ini:
+    database:
+      wal: true
+    auth.anonymous:
+      enabled: false
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false
+    users:
+      allow_sign_up: false
+    plugins:
+      preinstall_disabled: true
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: fg-prometheus
+          type: prometheus
+          access: proxy
+          url: http://fg-stack-prometheus:9090
+          isDefault: true
+          editable: false
+          jsonData: {timeInterval: 15s}
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: Format Guard
+          type: file
+          updateIntervalSeconds: 15
+          options:
+            path: /var/lib/grafana/dashboards/fg
+  dashboardsConfigMaps:
+    fg: fg-dashboards

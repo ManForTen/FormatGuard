@@ -1,0 +1,775 @@
+{
+  "uid": "fg-guard",
+  "title": "Мониторинг механизма защиты Format Guard",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "Format Guard"
+  ],
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "id": 1,
+      "title": "Проверено",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(format_guard_requests_total{namespace=\"format-guard\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 2,
+      "title": "Формат MATCH",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(format_guard_accepted_total{namespace=\"format-guard\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 3,
+      "title": "Блокировки Guard",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "(sum(format_guard_blocked_total{namespace=\"format-guard\"}) or (0 * sum(format_guard_requests_total{namespace=\"format-guard\"})))",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 4,
+      "title": "Не распознано",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(format_guard_unknown_total{namespace=\"format-guard\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 5,
+      "title": "Ошибки Guard",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "(sum(format_guard_errors_total{namespace=\"format-guard\"}) or (0 * sum(format_guard_requests_total{namespace=\"format-guard\"})))",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 6,
+      "title": "Цели UP",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "(sum(up{namespace=\"format-guard\",app=\"format-guard\"}) or vector(0))",
+          "legendFormat": "",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "title": "Результаты Guard • текущие процессы",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(format_guard_requests_total{namespace=\"format-guard\"})",
+          "legendFormat": "Проверено",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "expr": "sum(format_guard_accepted_total{namespace=\"format-guard\"})",
+          "legendFormat": "MATCH",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "expr": "(sum(format_guard_blocked_total{namespace=\"format-guard\"}) or (0 * sum(format_guard_requests_total{namespace=\"format-guard\"})))",
+          "legendFormat": "BLOCK",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "expr": "sum(format_guard_unknown_total{namespace=\"format-guard\"})",
+          "legendFormat": "Без формата",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
+      "title": "Причины блокировки • текущие процессы",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum by (reason) (format_guard_blocked_total{namespace=\"format-guard\"})",
+          "legendFormat": "{{reason}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 9,
+      "title": "Доля BLOCK • 5 мин",
+      "description": "Только при ненулевом приросте проверок. BLOCK = все решения минус MATCH. Обе серии существуют со старта процесса.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "100 * (sum(increase(format_guard_requests_total{namespace=\"format-guard\"}[5m])) - sum(increase(format_guard_accepted_total{namespace=\"format-guard\"}[5m]))) / (sum(increase(format_guard_requests_total{namespace=\"format-guard\"}[5m])) > 0)",
+          "legendFormat": "BLOCK",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 10,
+      "title": "Интенсивность • 2 мин",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(format_guard_requests_total{namespace=\"format-guard\"}[2m]))",
+          "legendFormat": "Проверки",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 11,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 11,
+      "title": "Распознавание • 2 мин",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(format_guard_duration_seconds_bucket{namespace=\"format-guard\"}[2m])))",
+          "legendFormat": "p95",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "expr": "sum(rate(format_guard_duration_seconds_sum{namespace=\"format-guard\"}[2m])) / (sum(rate(format_guard_duration_seconds_count{namespace=\"format-guard\"}[2m])) > 0)",
+          "legendFormat": "Среднее",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 12,
+      "title": "Доступные реплики Guard",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fg-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "(sum(up{namespace=\"format-guard\",app=\"format-guard\"}) or vector(0))",
+          "legendFormat": "Цели UP",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fg-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "Нет данных",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "После MATCH • отдельные результаты",
+      "type": "text",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**MATCH** подтверждает только формат. Счётчики относятся к текущим процессам.\n\n1. [Структура • VALID или INVALID](http://127.0.0.1:18080/checks/)\n2. [Подтверждённое хранение • MAIN или QUARANTINE](http://127.0.0.1:18080/storage/)\n\nЭти результаты доступны в Django после входа. Отдельных метрик в API нет."
+      }
+    }
+  ]
+}

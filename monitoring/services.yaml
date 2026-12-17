@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: format-guard-apis
+  namespace: monitoring
+  labels: {release: fg}
+spec:
+  namespaceSelector:
+    matchNames: [format-guard]
+  selector:
+    matchLabels: {fg-metrics: enabled}
+  endpoints:
+    - port: tcp
+      path: /metrics
+      interval: 10s
+      scrapeTimeout: 4s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_name]
+          regex: ingestion|format-guard|schema-validator|storage-router|audit-alert
+          action: keep
+        - sourceLabels: [__meta_kubernetes_service_name]
+          targetLabel: app

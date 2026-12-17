@@ -1,0 +1,350 @@
+### Environment before installation: docker info, docker compose ps, docker stats, mk status, kubectl get nodes, ns, pods, describe node, free -m
+Docker Desktop 8 8319770624
+audit-alert healthy
+format-guard healthy
+ingestion healthy
+minio healthy
+postgres healthy
+schema-validator healthy
+storage-router healthy
+web healthy
+format-guard 51.43% 1.694GiB / 5GiB
+formatguard-web-1 0.13% 62.7MiB / 7.748GiB
+formatguard-ingestion-1 0.26% 50.36MiB / 7.748GiB
+formatguard-format-guard-1 0.23% 39.1MiB / 7.748GiB
+formatguard-schema-validator-1 0.31% 50.52MiB / 7.748GiB
+formatguard-storage-router-1 0.57% 51.89MiB / 7.748GiB
+formatguard-audit-alert-1 0.26% 47.1MiB / 7.748GiB
+formatguard-postgres-1 0.00% 22.75MiB / 7.748GiB
+formatguard-minio-1 41.52% 132.4MiB / 7.748GiB
+format-guard
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+NAME           STATUS   ROLES           AGE   VERSION
+format-guard   Ready    control-plane   14m   v1.37.0
+NAME              STATUS   AGE
+default           Active   14m
+format-guard      Active   9m14s
+kube-node-lease   Active   14m
+kube-public       Active   14m
+kube-system       Active   14m
+NAME                                READY   STATUS    RESTARTS   AGE
+audit-alert-65489f8b64-lzkv6        1/1     Running   0          8m59s
+format-guard-668fdb7dbc-vf84x       1/1     Running   0          7m12s
+ingestion-7c464bc465-bg549          1/1     Running   0          8m59s
+minio-0                             1/1     Running   0          6m48s
+postgres-0                          1/1     Running   0          6m55s
+schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          7m21s
+storage-router-d8f9b9664-6q9mk      1/1     Running   0          8m59s
+web-5b8b769846-dhrch                1/1     Running   0          8m58s
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1750m (21%)   7 (87%)
+  memory             1258Mi (15%)  3370Mi (42%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+  hugepages-32Mi     0 (0%)        0 (0%)
+               total        used        free      shared  buff/cache   available
+Mem:            7934        2631         254          40        5288        5302
+Swap:           1023           0        1023
+
+### Helm v3.19.4, kube-prometheus-stack 96.6.0 (SHA-256 verified)
+7e82ca63fe80a298cecefad61d0c10bc47963ff3551e94ab6470be6393a6a74b  helm-v3.19.4-darwin-arm64.tar.gz
+126cc78bfd5fc34bd54e1d4532338cc0d17109b0ac279511d77153233c50e8ba  stack.tgz
+docker.io/grafana/grafana:13.4.0-distroless
+quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2
+quay.io/prometheus-operator/prometheus-operator:v0.95.2
+quay.io/prometheus/alertmanager:v0.35.1-distroless
+quay.io/prometheus/node-exporter:v1.13.1-distroless
+quay.io/prometheus/prometheus:v3.17.0-distroless
+registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0
+
+### format-guard /metrics: HELP
+ingestion
+# HELP service_requests_total HTTP requests
+# HELP service_requests_created HTTP requests
+# HELP service_errors_total Unhandled processing/dependency errors
+# HELP service_request_duration_seconds HTTP request duration
+# HELP service_request_duration_seconds_created HTTP request duration
+format-guard
+# HELP format_guard_requests_total Objects checked
+# HELP format_guard_requests_created Objects checked
+# HELP format_guard_accepted_total Format MATCH, before schema validation
+# HELP format_guard_accepted_created Format MATCH, before schema validation
+# HELP format_guard_blocked_total Format BLOCK
+# HELP format_guard_unknown_total Objects without a recognized format
+# HELP format_guard_unknown_created Objects without a recognized format
+# HELP format_guard_errors_total Internal/dependency failures
+# HELP format_guard_duration_seconds Content recognition and policy duration
+# HELP format_guard_duration_seconds_created Content recognition and policy duration
+schema-validator
+# HELP service_requests_total HTTP requests
+# HELP service_requests_created HTTP requests
+# HELP service_errors_total Unhandled processing/dependency errors
+# HELP service_request_duration_seconds HTTP request duration
+# HELP service_request_duration_seconds_created HTTP request duration
+storage-router
+# HELP service_requests_total HTTP requests
+# HELP service_requests_created HTTP requests
+# HELP service_errors_total Unhandled processing/dependency errors
+# HELP service_request_duration_seconds HTTP request duration
+# HELP service_request_duration_seconds_created HTTP request duration
+audit-alert
+# HELP service_requests_total HTTP requests
+# HELP service_requests_created HTTP requests
+# HELP service_errors_total Unhandled processing/dependency errors
+# HELP service_request_duration_seconds HTTP request duration
+# HELP service_request_duration_seconds_created HTTP request duration
+
+### check_k8s.network()
+ingestion health and metrics OK
+format-guard health and metrics OK
+schema-validator health and metrics OK
+storage-router health and metrics OK
+audit-alert health and metrics OK
+unauthenticated route 401
+storage-router minio 9000 connected
+web postgres 5432 connected
+web minio 9000 timeout
+ingestion postgres 5432 timeout
+format-guard minio 9000 timeout
+audit-alert ingestion 8000 timeout
+
+### scripts/check_monitoring.py
+format-guard 1 ['format-guard-668fdb7dbc-vf84x']
+21:34:31 one Guard target UP
+requests MATCH BLOCK unknown errors
+before [1, 1, 0, 0, 0]
+TC-01 JSON MATCH VALID
+6e013c38-917d-4b41-a585-fd7369f00f99 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+2d3e4899-b46b-4653-b403-ce971f040a6a QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+f932457c-0443-449a-9261-185c133cbcc5 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+1641495a-d8ae-40ef-b1c9-68e640fa2ef1 QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-01 JSON MATCH VALID
+15608dbf-24e5-4919-8c32-c8198bb3527c MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+4d68c082-7f54-46d3-892a-5036c7141e85 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+a1aa304c-87d3-4a0d-b274-ea7434a757fc QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+6edb36aa-4508-4c31-a695-1423ac4405d7 QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-01 JSON MATCH VALID
+d37bedb5-836e-45b2-bb18-013701fba72a MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+4551f14e-da19-4f07-a8ae-0889e5e07a6d QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+add50814-a0d2-47d1-8e9e-ea06b48fdffd QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+3539f5de-5935-4e7d-a87d-58237eff2bbd QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-05: 403, PostgreSQL alert +1, unchanged rules
+21:34:51 counter delta verified
+after [13, 7, 6, 3, 0]
+reasons [('FORMAT_MISMATCH', '3'), ('UNKNOWN', '3')]
+alerts []
+deployment.apps/format-guard scaled
+format-guard 3 ['format-guard-668fdb7dbc-c6rrm', 'format-guard-668fdb7dbc-g7mdq', 'format-guard-668fdb7dbc-vf84x']
+21:35:04 three Guard targets UP
+TC-01 JSON MATCH VALID
+76e0a573-671a-4310-97e8-5c1123370937 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+deployment.apps/format-guard scaled
+format-guard 0 []
+Fail Closed 503 BLOCK
+fe44a2ff-4cfc-419b-8a5a-cea1254883e8 NONE bucket contents and receipt OK, audit rows 2 sha256 -
+21:36:15 no targets; FormatGuardUnavailable firing
+deployment.apps/format-guard scaled
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+21:36:54 one target restored, alert cleared
+TC-01 JSON MATCH VALID
+1888ffcf-4574-491a-af18-7fadc4b2dcbb MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+monitoring checks passed
+
+### Alertmanager /api/v2/alerts, active alert names during outage
+['FormatGuardUnavailable']
+
+### scripts/check_monitoring.py --series-only
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+21:39:26 one Guard target UP
+requests MATCH BLOCK unknown errors
+before [1, 1, 0, 0, 0]
+TC-01 JSON MATCH VALID
+8c38f190-12e4-43d0-810a-12b55a4339f8 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+2451998c-cd29-4e90-8e19-c6c504cf56bb QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+83c10a15-3f2b-42f0-b7b4-e1ba2dc16313 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+b4866233-4bd5-4dc0-8f04-3ee92533f923 QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-01 JSON MATCH VALID
+73787a6b-811e-48d3-9432-bfb0282963e7 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+c30258c9-e58b-4772-8de3-a42a96045c53 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+81ee7397-9e43-4be0-a497-331ab13d0e52 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+6ad7c81d-3c99-4fd0-a6b4-16320eb50c10 QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-01 JSON MATCH VALID
+99370eac-3cc5-4b9e-9400-0206d4b70a17 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+b13db41c-0ac2-40b0-96f4-75185f888fea QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+3d20a11d-fc60-4c93-95d3-7db3e388e2cc QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+50a6e40b-d0be-4c20-8d8d-8049a50acdcf QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-05: 403, PostgreSQL alert +1, unchanged rules
+21:39:47 counter delta verified
+after [13, 7, 6, 3, 0]
+reasons [('FORMAT_MISMATCH', '3'), ('UNKNOWN', '3')]
+alerts []
+21:40:24 FormatGuardBlockShare firing
+
+### helm list, monitoring pods/services/PVC/ServiceMonitor/PrometheusRule, application pods, context, Docker
+Thu Dec 17 21:39:32 MSK 2026
+NAME	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART                       	APP VERSION
+fg  	monitoring	2       	2026-12-17 21:37:26.869752 +0300 MSK	deployed	kube-prometheus-stack-96.6.0	v0.95.2
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/alertmanager-fg-stack-alertmanager-0     2/2     Running   0          31m
+pod/fg-grafana-cfb7d88c5-8f29h               1/1     Running   0          2m3s
+pod/fg-kube-state-metrics-5556cc867b-hr7kl   1/1     Running   0          31m
+pod/fg-prometheus-node-exporter-m4b6h        1/1     Running   0          31m
+pod/fg-stack-operator-55d7d58475-9bhv9       1/1     Running   0          31m
+pod/prometheus-fg-stack-prometheus-0         2/2     Running   0          2m3s
+
+NAME                                  TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                      AGE
+service/alertmanager-operated         ClusterIP   None             <none>        9093/TCP,9094/TCP,9094/UDP   31m
+service/fg-grafana                    ClusterIP   10.100.202.4     <none>        80/TCP                       31m
+service/fg-kube-state-metrics         ClusterIP   10.103.217.157   <none>        8080/TCP                     31m
+service/fg-prometheus-node-exporter   ClusterIP   10.106.66.87     <none>        9100/TCP                     31m
+service/fg-stack-alertmanager         ClusterIP   10.100.64.94     <none>        9093/TCP,8080/TCP            31m
+service/fg-stack-operator             ClusterIP   10.96.14.114     <none>        8080/TCP                     31m
+service/fg-stack-prometheus           ClusterIP   10.99.5.47       <none>        9090/TCP,8080/TCP            31m
+service/prometheus-operated           ClusterIP   None             <none>        9090/TCP                     31m
+
+NAME                                                                                               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/alertmanager-fg-stack-alertmanager-db-alertmanager-fg-stack-alertmanager-0   Bound    pvc-c18e130b-e1d5-4e82-b818-d4192bee9cab   256Mi      RWO            standard       <unset>                 31m
+persistentvolumeclaim/fg-grafana                                                                   Bound    pvc-107b7bf2-3d44-4558-9a48-6c70cc7238d1   512Mi      RWO            standard       <unset>                 31m
+persistentvolumeclaim/prometheus-fg-stack-prometheus-db-prometheus-fg-stack-prometheus-0           Bound    pvc-20f1db62-ed68-4aa1-ae50-1a0ce89e18de   2Gi        RWO            standard       <unset>                 31m
+NAME                                                               AGE
+servicemonitor.monitoring.coreos.com/fg-kube-state-metrics         31m
+servicemonitor.monitoring.coreos.com/fg-prometheus-node-exporter   31m
+servicemonitor.monitoring.coreos.com/fg-stack-alertmanager         31m
+servicemonitor.monitoring.coreos.com/fg-stack-kubelet              31m
+servicemonitor.monitoring.coreos.com/fg-stack-prometheus           31m
+servicemonitor.monitoring.coreos.com/format-guard-apis             31m
+
+NAME                                                    AGE
+prometheusrule.monitoring.coreos.com/format-guard-lab   31m
+NAME                                READY   STATUS    RESTARTS   AGE
+audit-alert-65489f8b64-lzkv6        1/1     Running   0          43m
+format-guard-668fdb7dbc-hs6xt       1/1     Running   0          2m58s
+ingestion-7c464bc465-bg549          1/1     Running   0          43m
+minio-0                             1/1     Running   0          41m
+postgres-0                          1/1     Running   0          41m
+schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          41m
+storage-router-d8f9b9664-6q9mk      1/1     Running   0          43m
+web-5b8b769846-dhrch                1/1     Running   0          43m
+docker-desktop
+format-guard 3.52GiB / 5GiB 115.53%
+audit-alert healthy
+format-guard healthy
+ingestion healthy
+minio healthy
+postgres healthy
+schema-validator healthy
+storage-router healthy
+web healthy
+
+### scripts/check_dashboards.py --end 1797532660 --seconds 210
+Thu Dec 17 21:42:54 MSK 2026
+Grafana anonymous 401, Prometheus datasource OK
+up kube-state-metrics http://10.244.126.83:8080/metrics
+up node-exporter http://192.168.49.2:9100/metrics
+up fg-stack-alertmanager http://10.244.126.85:9093/metrics
+up fg-stack-alertmanager http://10.244.126.85:8080/metrics
+up kubelet https://192.168.49.2:10250/metrics/cadvisor
+up fg-stack-prometheus http://10.244.126.90:9090/metrics
+up fg-stack-prometheus http://10.244.126.90:8080/metrics
+up format-guard http://10.244.126.89:8000/metrics
+up storage-router http://10.244.126.69:8000/metrics
+up audit-alert http://10.244.126.72:8000/metrics
+up ingestion http://10.244.126.73:8000/metrics
+up schema-validator http://10.244.126.76:8000/metrics
+Rule FormatGuardUnavailable ok inactive
+Rule FormatGuardBlockShare ok firing
+Rule fg:errors_by_pod:total ok recording
+Rule FormatGuardErrors ok inactive
+Rule NodeHighCPU ok inactive
+Rule NodeHighMemory ok inactive
+Query window 1797532450 1797532660
+Мониторинг механизма защиты Format Guard fg-guard
+Проверено A series 1 finite values 30 max 14.0
+Формат MATCH A series 1 finite values 30 max 8.0
+Блокировки Guard A series 1 finite values 30 max 6.0
+Не распознано A series 1 finite values 30 max 3.0
+Ошибки Guard A series 1 finite values 30 max 0.0
+Цели UP A series 1 finite values 43 max 3.0
+Результаты Guard • текущие процессы A series 1 finite values 30 max 14.0
+Результаты Guard • текущие процессы B series 1 finite values 30 max 8.0
+Результаты Guard • текущие процессы C series 1 finite values 30 max 6.0
+Результаты Guard • текущие процессы D series 1 finite values 30 max 3.0
+Причины блокировки • текущие процессы A series 2 finite values 24 max 3.0
+Доля BLOCK • 5 мин A series 1 finite values 36 max 50.0
+Интенсивность • 2 мин A series 1 finite values 43 max 0.12569
+Распознавание • 2 мин A series 1 finite values 36 max 0.00475
+Распознавание • 2 мин B series 1 finite values 36 max 0.00397
+Доступные реплики Guard A series 1 finite values 43 max 3.0
+Мониторинг ресурсов Kubernetes fg-resources
+CPU узла A series 1 finite values 43 max 27.14216
+RAM узла A series 1 finite values 43 max 47.9678
+CPU двух пространств A series 1 finite values 43 max 0.73366
+RAM двух пространств A series 1 finite values 43 max 1289809920.0
+Загрузка CPU узла A series 1 finite values 43 max 27.14216
+Оперативная память узла A series 1 finite values 43 max 47.9678
+Дисковая активность узла A series 1 finite values 43 max 1024399110.23915
+Дисковая активность узла B series 1 finite values 43 max 245842.70177
+Сеть узла • интерфейс eth0 A series 1 finite values 43 max 12217.03189
+Сеть узла • интерфейс eth0 B series 1 finite values 43 max 198951.48525
+CPU контейнеров • сумма по репликам A series 15 finite values 645 max 0.58885
+RAM контейнеров • рабочий набор A series 15 finite values 633 max 504717312.0
+Мониторинг микросервисов Format Guard fg-services
+API в сети A series 1 finite values 43 max 5.0
+Готовые реплики A series 1 finite values 43 max 7.0
+Guard • цели UP A series 1 finite values 43 max 3.0
+Перезапуски контейнеров A series 1 finite values 43 max 0.0
+Доступные цели по сервисам A series 5 finite values 204 max 3.0
+Реплики Format Guard A series 1 finite values 43 max 3.0
+Реплики Format Guard B series 1 finite values 43 max 3.0
+Реплики Format Guard C series 1 finite values 43 max 3.0
+Запросы • текущие процессы A series 4 finite values 172 max 927.0
+Запросы • текущие процессы B series 1 finite values 30 max 14.0
+Ошибки • текущие процессы A series 4 finite values 172 max 3.0
+Ошибки • текущие процессы B series 1 finite values 30 max 0.0
+Время ответа HTTP • p95 за 2 мин A series 4 finite values 172 max 0.2625
+Перезапуски активных Pod A series 5 finite values 203 max 0.0
+sum(rate(container_cpu_usage_seconds_total{namespace="monitoring",container!="",container!="POD"}[2m])) ['0.05417573106181161']
+sum(container_memory_working_set_bytes{namespace="monitoring",container!="",container!="POD"})/1048576 ['814.96484375']
+sum(kube_pod_status_ready{namespace="monitoring",condition="true"}) ['6']
+sum(up{app="format-guard"}) ['1']
+
+### docker stats --no-stream after verification
+format-guard 3.004GiB / 5GiB 62.50%
+
+### pytest -q -m "not e2e" --tb=short
+130 passed, 44 deselected, 1 warning in 1.30s
+
+### Final HTTP checks
+2026-12-17 21:45:06 MSK
+Active alerts: []
+Targets UP: 12/12
+http://127.0.0.1:13000/api/health 200
+http://127.0.0.1:19090/-/ready 200
+http://127.0.0.1:18080/login/ 200

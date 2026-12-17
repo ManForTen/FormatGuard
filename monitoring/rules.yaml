@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  namespace: monitoring
+  name: format-guard-lab
+  labels: {release: fg}
+spec:
+  groups:
+    - name: format-guard
+      interval: 10s
+      rules:
+        - alert: FormatGuardUnavailable
+          expr: (sum(up{namespace="format-guard",app="format-guard"}) or vector(0)) == 0
+          for: 20s
+          labels: {severity: critical}
+          annotations:
+            summary: Нет доступных целей Format Guard
+        - alert: FormatGuardBlockShare
+          expr: |
+            (sum(increase(format_guard_requests_total{namespace="format-guard"}[5m]))
+            - sum(increase(format_guard_accepted_total{namespace="format-guard"}[5m])))
+            / sum(increase(format_guard_requests_total{namespace="format-guard"}[5m])) > 0.4
+            and sum(increase(format_guard_requests_total{namespace="format-guard"}[5m])) >= 8
+          for: 20s
+          labels: {severity: warning}
+          annotations:
+            summary: Доля блокировок формата выше 40% за пять минут
+        - record: fg:errors_by_pod:total
+          expr: |
+            sum by (pod) (format_guard_errors_total{namespace="format-guard"})
+            or 0 * sum by (pod) (format_guard_requests_total{namespace="format-guard"})
+        - alert: FormatGuardErrors
+          expr: sum(increase(fg:errors_by_pod:total[5m])) > 0
+          for: 10s
+          labels: {severity: warning}
+          annotations:
+            summary: Растёт счётчик ошибок Guard или его зависимостей
+        - alert: NodeHighCPU
+          expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) > 0.85
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: CPU узла занят более чем на 85%
+        - alert: NodeHighMemory
+          expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.85
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: Используется более 85% памяти узла
