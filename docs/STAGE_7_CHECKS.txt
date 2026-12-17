@@ -1,0 +1,271 @@
+### Initial: mk status -p format-guard, kubectl nodes/pods, docker inspect (NanoCPUs and bytes), stats, HTTP
+Thu Dec 17 22:03:54 MSK 2026
+format-guard
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+NAME           STATUS   ROLES           AGE   VERSION
+format-guard   Ready    control-plane   73m   v1.37.0
+NAME                                READY   STATUS    RESTARTS   AGE
+audit-alert-65489f8b64-lzkv6        1/1     Running   0          67m
+format-guard-668fdb7dbc-hs6xt       1/1     Running   0          27m
+ingestion-7c464bc465-bg549          1/1     Running   0          67m
+minio-0                             1/1     Running   0          65m
+postgres-0                          1/1     Running   0          65m
+schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          66m
+storage-router-d8f9b9664-6q9mk      1/1     Running   0          67m
+web-5b8b769846-dhrch                1/1     Running   0          67m
+NAME                                     READY   STATUS    RESTARTS   AGE
+alertmanager-fg-stack-alertmanager-0     2/2     Running   0          55m
+fg-grafana-cfb7d88c5-8f29h               1/1     Running   0          26m
+fg-kube-state-metrics-5556cc867b-hr7kl   1/1     Running   0          55m
+fg-prometheus-node-exporter-m4b6h        1/1     Running   0          55m
+fg-stack-operator-55d7d58475-9bhv9       1/1     Running   0          55m
+prometheus-fg-stack-prometheus-0         2/2     Running   0          26m
+4000000000 5368709120
+2.978GiB / 5GiB 59.37%
+200 18080/login/
+200 19090/-/ready
+200 13000/api/health
+
+### scripts/load_test.py --output .runtime/s7-pilot
+Output .runtime/s7-pilot
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+22:05:31 {"replicas": 1, "parallel": 1, "trial": 0, "start_unix": 1797534330.448344, "seconds": 0.7507489999989048, "sent": 4, "completed": 4, "rps": 5.328012424932748, "mean_ms": 187.6009897387121, "p50_ms": 139.00589593686163, "p95_ms": 362.3657920397818, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 4, "main": 1, "quarantine": 3}
+Verified 4 unique UUIDs, both buckets, SHA-256, receipts and audit
+
+### scripts/load_test.py --experiment --output .runtime/s7-run
+Output .runtime/s7-run
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+22:06:11 1 Guard UP
+22:06:12 {"replicas": 1, "parallel": 4, "trial": 0, "start_unix": 1797534371.93819, "seconds": 0.4065855829976499, "sent": 4, "completed": 4, "rps": 9.838027139351668, "mean_ms": 397.9251772398129, "p50_ms": 397.6719999918714, "p95_ms": 406.30124998278916, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 4, "main": 1, "quarantine": 3}
+Verified 4 unique UUIDs, both buckets, SHA-256, receipts and audit
+22:06:37 {"replicas": 1, "parallel": 1, "trial": 1, "start_unix": 1797534394.287755, "seconds": 3.3717798750149086, "sent": 24, "completed": 24, "rps": 7.117902380829022, "mean_ms": 140.35631425698134, "p50_ms": 104.87860400462523, "p95_ms": 312.83116701524705, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:06:48 {"replicas": 1, "parallel": 1, "trial": 2, "start_unix": 1797534405.289422, "seconds": 3.218971792026423, "sent": 24, "completed": 24, "rps": 7.455796928525243, "mean_ms": 133.99475873059905, "p50_ms": 107.14749997714534, "p95_ms": 295.3502500895411, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:06:59 {"replicas": 1, "parallel": 1, "trial": 3, "start_unix": 1797534416.290184, "seconds": 2.9723035419592634, "sent": 24, "completed": 24, "rps": 8.074545436291423, "mean_ms": 123.7067431017446, "p50_ms": 101.91995842615142, "p95_ms": 244.69087505713105, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534378.287529 1797534438.287529 [{'replicas': 1, 'parallel': 1, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 15.739681950594477, 'ram_mib': 38.9453125, 'checks': 72.0}]
+{'replicas': 1, 'parallel': 1, 'end_unix': 1797534438.287529, 'checks': 72.0, 'cpu_m': 15.739681950594477, 'ram_mib': 38.9453125, 'node_cpu_pct': 15.385213661918895, 'node_ram_mib': 3833.34375}
+22:07:44 {"replicas": 1, "parallel": 5, "trial": 1, "start_unix": 1797534462.548717, "seconds": 1.483355375006795, "sent": 24, "completed": 24, "rps": 16.179534860208438, "mean_ms": 293.32898794867407, "p50_ms": 262.7714999835007, "p95_ms": 501.2331670150161, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:07:55 {"replicas": 1, "parallel": 5, "trial": 2, "start_unix": 1797534473.589225, "seconds": 1.6175020830705762, "sent": 24, "completed": 24, "rps": 14.837693410842311, "mean_ms": 316.3852481520735, "p50_ms": 218.40047900332138, "p95_ms": 668.4470829786733, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:08:05 {"replicas": 1, "parallel": 5, "trial": 3, "start_unix": 1797534484.552187, "seconds": 1.3763406670186669, "sent": 24, "completed": 24, "rps": 17.437543316937024, "mean_ms": 270.58482116262894, "p50_ms": 225.09116656146944, "p95_ms": 463.75341701786965, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534446.548482 1797534506.548482 [{'replicas': 1, 'parallel': 5, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 16.060514630222897, 'ram_mib': 39.309895833333336, 'checks': 72.0}]
+{'replicas': 1, 'parallel': 5, 'end_unix': 1797534506.548482, 'checks': 72.0, 'cpu_m': 16.060514630222897, 'ram_mib': 39.309895833333336, 'node_cpu_pct': 18.457367614052657, 'node_ram_mib': 3789.0263671875}
+22:08:52 {"replicas": 1, "parallel": 10, "trial": 1, "start_unix": 1797534530.7574568, "seconds": 1.3997602090239525, "sent": 24, "completed": 24, "rps": 17.145793861889466, "mean_ms": 472.1532743036126, "p50_ms": 438.6186249903403, "p95_ms": 638.7760830111802, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:09:03 {"replicas": 1, "parallel": 10, "trial": 2, "start_unix": 1797534541.760509, "seconds": 1.6792929579969496, "sent": 24, "completed": 24, "rps": 14.291729079020884, "mean_ms": 633.7106544572938, "p50_ms": 693.9814580255188, "p95_ms": 864.7283330792561, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:09:14 {"replicas": 1, "parallel": 10, "trial": 3, "start_unix": 1797534552.759179, "seconds": 1.9874380830442533, "sent": 24, "completed": 24, "rps": 12.075847899240243, "mean_ms": 756.23389063306, "p50_ms": 573.3093750313856, "p95_ms": 1344.0826670266688, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534514.7572742 1797534574.7572742 [{'replicas': 1, 'parallel': 10, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 16.102040816326564, 'ram_mib': 39.34375, 'checks': 72.0}]
+{'replicas': 1, 'parallel': 10, 'end_unix': 1797534574.7572742, 'checks': 72.0, 'cpu_m': 16.102040816326564, 'ram_mib': 39.34375, 'node_cpu_pct': 16.722229630617345, 'node_ram_mib': 3791.7724609375}
+deployment.apps/format-guard scaled
+format-guard 3 ['format-guard-668fdb7dbc-6d44g', 'format-guard-668fdb7dbc-hs6xt', 'format-guard-668fdb7dbc-xbxh7']
+22:09:50 3 Guard UP
+22:09:51 {"replicas": 3, "parallel": 4, "trial": 0, "start_unix": 1797534590.476737, "seconds": 0.5845225830562413, "sent": 4, "completed": 4, "rps": 6.843191548024638, "mean_ms": 532.165562530281, "p50_ms": 546.3385415496305, "p95_ms": 584.009625017643, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 4, "main": 1, "quarantine": 3}
+Verified 4 unique UUIDs, both buckets, SHA-256, receipts and audit
+22:10:16 {"replicas": 3, "parallel": 1, "trial": 1, "start_unix": 1797534613.857004, "seconds": 2.932940833037719, "sent": 24, "completed": 24, "rps": 8.182913112209839, "mean_ms": 122.08463541658905, "p50_ms": 111.75760446349159, "p95_ms": 175.16541690565646, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:10:28 {"replicas": 3, "parallel": 1, "trial": 2, "start_unix": 1797534624.8664792, "seconds": 3.9103732499061152, "sent": 24, "completed": 24, "rps": 6.137521527024618, "mean_ms": 162.72254157229327, "p50_ms": 113.84472897043452, "p95_ms": 495.2440420165658, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:10:40 {"replicas": 3, "parallel": 1, "trial": 3, "start_unix": 1797534636.004595, "seconds": 4.859368999954313, "sent": 24, "completed": 24, "rps": 4.938912850665517, "mean_ms": 201.3225381524535, "p50_ms": 111.03262502001598, "p95_ms": 422.53012501168996, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534597.856756 1797534657.856756 [{'replicas': 3, 'parallel': 1, 'pod': 'format-guard-668fdb7dbc-6d44g', 'cpu_m': 19.14572353974528, 'ram_mib': 39.436197916666664, 'checks': 24.0}, {'replicas': 3, 'parallel': 1, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 11.432236501435789, 'ram_mib': 39.2734375, 'checks': 0.0}, {'replicas': 3, 'parallel': 1, 'pod': 'format-guard-668fdb7dbc-xbxh7', 'cpu_m': 16.764311605931535, 'ram_mib': 39.934895833333336, 'checks': 48.0}]
+{'replicas': 3, 'parallel': 1, 'end_unix': 1797534657.856756, 'checks': 72.0, 'cpu_m': 47.342271647112604, 'ram_mib': 118.64453125, 'node_cpu_pct': 26.525487756099597, 'node_ram_mib': 3930.7431640625}
+22:11:25 {"replicas": 3, "parallel": 5, "trial": 1, "start_unix": 1797534683.542679, "seconds": 1.8062788340030238, "sent": 24, "completed": 24, "rps": 13.286985125553336, "mean_ms": 359.46582807324984, "p50_ms": 293.21847949177027, "p95_ms": 504.61887498386204, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:11:36 {"replicas": 3, "parallel": 5, "trial": 2, "start_unix": 1797534694.545727, "seconds": 1.529814583947882, "sent": 24, "completed": 24, "rps": 15.688175712160445, "mean_ms": 300.2880885081443, "p50_ms": 263.2587709813379, "p95_ms": 495.27687509544194, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:11:47 {"replicas": 3, "parallel": 5, "trial": 3, "start_unix": 1797534705.544938, "seconds": 1.5459485410246998, "sent": 24, "completed": 24, "rps": 15.524449464593499, "mean_ms": 305.84158847341314, "p50_ms": 263.3474374888465, "p95_ms": 560.8210419304669, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534667.542121 1797534727.542121 [{'replicas': 3, 'parallel': 5, 'pod': 'format-guard-668fdb7dbc-6d44g', 'cpu_m': 13.683105519854312, 'ram_mib': 39.666015625, 'checks': 27.0}, {'replicas': 3, 'parallel': 5, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 9.718830116701177, 'ram_mib': 39.36328125, 'checks': 24.0}, {'replicas': 3, 'parallel': 5, 'pod': 'format-guard-668fdb7dbc-xbxh7', 'cpu_m': 11.452346781480886, 'ram_mib': 39.920572916666664, 'checks': 21.0}]
+{'replicas': 3, 'parallel': 5, 'end_unix': 1797534727.542121, 'checks': 72.0, 'cpu_m': 34.85428241803638, 'ram_mib': 118.94986979166666, 'node_cpu_pct': 18.622222222222472, 'node_ram_mib': 3995.90234375}
+22:12:33 {"replicas": 3, "parallel": 10, "trial": 1, "start_unix": 1797534751.797029, "seconds": 1.647535416064784, "sent": 24, "completed": 24, "rps": 14.567213406146456, "mean_ms": 603.1545797983805, "p50_ms": 541.2214794778265, "p95_ms": 946.1213329341263, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:12:44 {"replicas": 3, "parallel": 10, "trial": 2, "start_unix": 1797534762.802342, "seconds": 2.0496461250586435, "sent": 24, "completed": 24, "rps": 11.709338361671248, "mean_ms": 731.3862377486657, "p50_ms": 699.1169170360081, "p95_ms": 1039.024208090268, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+22:12:57 {"replicas": 3, "parallel": 10, "trial": 3, "start_unix": 1797534773.8000178, "seconds": 3.592132291989401, "sent": 24, "completed": 24, "rps": 6.681268408048601, "mean_ms": 1222.5902952244116, "p50_ms": 1231.9930000812747, "p95_ms": 1953.3149589551613, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 24, "main": 6, "quarantine": 18}
+Resource window 1797534735.796858 1797534795.796858 [{'replicas': 3, 'parallel': 10, 'pod': 'format-guard-668fdb7dbc-6d44g', 'cpu_m': 15.052572057340228, 'ram_mib': 39.99609375, 'checks': 19.0}, {'replicas': 3, 'parallel': 10, 'pod': 'format-guard-668fdb7dbc-hs6xt', 'cpu_m': 20.79590148869696, 'ram_mib': 39.4619140625, 'checks': 45.0}, {'replicas': 3, 'parallel': 10, 'pod': 'format-guard-668fdb7dbc-xbxh7', 'cpu_m': 17.18594502863723, 'ram_mib': 39.930989583333336, 'checks': 8.0}]
+{'replicas': 3, 'parallel': 10, 'end_unix': 1797534795.796858, 'checks': 72.0, 'cpu_m': 53.03441857467442, 'ram_mib': 119.38899739583334, 'node_cpu_pct': 25.56448207658317, 'node_ram_mib': 3965.20703125}
+deployment.apps/format-guard scaled
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+Verified 440 unique UUIDs, both buckets, SHA-256, receipts and audit
+All batches verified. One replica restored.
+
+### During scaling: deployments, Guard Pods, Prometheus targets, active alerts
+Thu Dec 17 22:09:49 MSK 2026
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+audit-alert        1/1     1            1           73m
+format-guard       3/3     3            3           73m
+ingestion          1/1     1            1           73m
+schema-validator   1/1     1            1           73m
+storage-router     1/1     1            1           73m
+web                1/1     1            1           73m
+NAME                            READY   STATUS    RESTARTS   AGE
+format-guard-668fdb7dbc-6d44g   1/1     Running   0          11s
+format-guard-668fdb7dbc-hs6xt   1/1     Running   0          33m
+format-guard-668fdb7dbc-xbxh7   1/1     Running   0          11s
+[('format-guard-668fdb7dbc-6d44g', 'up'), ('format-guard-668fdb7dbc-hs6xt', 'up'), ('format-guard-668fdb7dbc-xbxh7', 'up')]
+Alerts [('FormatGuardBlockShare', 'firing')]
+
+### scripts/load_monitoring.py .runtime/s7-run --screenshots
+{'replicas': 1, 'parallel': '1', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 0.1164837916576289, 'peak_2m_rps': 0.7272991745154369, 'healthy_targets': 5}
+{'replicas': 1, 'parallel': '5', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 0.11353881951789743, 'peak_2m_rps': 1.309090909090909, 'healthy_targets': 5}
+{'replicas': 1, 'parallel': '10', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 0.11191775009441092, 'peak_2m_rps': 1.3091980252929785, 'healthy_targets': 5}
+{'replicas': 3, 'parallel': '1', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 0.1932511388910522, 'peak_2m_rps': 1.2265430806694266, 'healthy_targets': 7}
+{'replicas': 3, 'parallel': '5', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 0.22072627771447312, 'peak_2m_rps': 1.258931431057087, 'healthy_targets': 7}
+{'replicas': 3, 'parallel': '10', 'checks': 72.0, 'matched': 36.0, 'blocked': 36.0, 'unknown': 18.0, 'guard_mean_ms': 1.1789971110829356, 'peak_2m_rps': 1.3112936548887475, 'healthy_targets': 7}
+1 guard 2026-12-17 22:06:18 to 2026-12-17 22:09:34
+Refresh
+Проверено
+237
+Формат MATCH
+119
+Блокировки Guard
+118
+Не распознано
+59
+Ошибки Guard
+0
+Цели UP
+1
+
+1 services 2026-12-17 22:06:18 to 2026-12-17 22:09:34
+Refresh
+API в сети
+5
+Готовые реплики
+5
+Guard • цели UP
+1
+Перезапуски контейнеров
+0
+Доступные цели по с
+1 resources 2026-12-17 22:06:18 to 2026-12-17 22:09:34
+Refresh
+CPU узла
+16.3%
+RAM узла
+47.8%
+CPU двух пространств
+0.288 cores
+RAM двух пространств
+1.24 GiB
+З
+3 guard 2026-12-17 22:09:57 to 2026-12-17 22:13:15
+Refresh
+Проверено
+457
+Формат MATCH
+229
+Блокировки Guard
+228
+Не распознано
+114
+Ошибки Guard
+0
+Цели UP
+3
+3 services 2026-12-17 22:09:57 to 2026-12-17 22:13:15
+Refresh
+API в сети
+5
+Готовые реплики
+7
+Guard • цели UP
+3
+Перезапуски контейнеров
+0
+Доступные цели по с
+3 resources 2026-12-17 22:09:57 to 2026-12-17 22:13:15
+Refresh
+CPU узла
+18.6%
+RAM узла
+49.9%
+CPU двух пространств
+0.375 cores
+RAM двух пространств
+1.37 GiB
+З
+
+### scripts/load_test.py --controls --output .runtime/s7-ctrl (excluded from load results)
+Output .runtime/s7-ctrl
+format-guard 1 ['format-guard-668fdb7dbc-hs6xt']
+Defaulted container "web" out of: web, wait-for-db (init)
+Direct Router with user role and client-supplied flags: 401 33b19600-af2d-41b7-ab8d-bc7486d664d2
+No object or receipt for the untrusted request
+deployment.apps/format-guard scaled
+format-guard 0 []
+22:13:47 {"replicas": 0, "parallel": 4, "trial": 0, "start_unix": 1797534811.775994, "seconds": 15.490091540967114, "sent": 4, "completed": 4, "rps": 0.2582295907949336, "mean_ms": 15486.220708233304, "p50_ms": 15486.287353967782, "p95_ms": 15486.49012495298, "technical": 4, "unfinished": 0, "wrong": 0, "correct": 0, "main": 0, "quarantine": 0}
+Defaulted container "storage-router" out of: storage-router, wait-for-db (init)
+a7ba3d17-eba7-4658-aa3e-bf2570d2a1c6 NONE bucket contents and receipt OK, audit rows 2 sha256 -
+Defaulted container "storage-router" out of: storage-router, wait-for-db (init)
+5244bb7a-3923-472d-b7d2-6f03a996f075 NONE bucket contents and receipt OK, audit rows 2 sha256 -
+Defaulted container "storage-router" out of: storage-router, wait-for-db (init)
+64522bb5-2223-46cf-b473-d5d7e7530e5d NONE bucket contents and receipt OK, audit rows 2 sha256 -
+Defaulted container "storage-router" out of: storage-router, wait-for-db (init)
+776894a6-9770-4e68-9ca1-ef6dde3958c0 NONE bucket contents and receipt OK, audit rows 2 sha256 -
+Fail Closed: 503 BLOCK, no receipt, absent from both buckets
+deployment.apps/format-guard scaled
+format-guard 1 ['format-guard-668fdb7dbc-wnsj2']
+22:14:03 Guard restored
+22:14:04 {"replicas": 1, "parallel": 1, "trial": 0, "start_unix": 1797534843.781256, "seconds": 0.3351070419885218, "sent": 1, "completed": 1, "rps": 2.984121115647138, "mean_ms": 334.44112492725253, "p50_ms": 334.44112492725253, "p95_ms": 334.44112492725253, "technical": 0, "unfinished": 0, "wrong": 0, "correct": 1, "main": 1, "quarantine": 0}
+Verified 1 unique UUIDs, both buckets, SHA-256, receipts and audit
+Recovery: MAIN OK
+
+### Independent recheck from docs/stage7/requests.csv via verify_batch()
+Verified 440 unique UUIDs, both buckets, SHA-256, receipts and audit
+Completed Counter({'200': 432})
+Expected vs stored Counter({(1, 'MAIN'): 108, (2, 'QUARANTINE'): 108, (3, 'QUARANTINE'): 108, (4, 'QUARANTINE'): 108})
+All 18 batches matched the planned 6/6/6/6 mix; means and percentiles recomputed
+Apps: [200, 200, 200, 200, 200]
+
+### pytest -q -m "not e2e" --tb=short
+130 passed, 44 deselected, 1 warning in 0.70s
+
+### After recovery: Prometheus alerts polled every 15 s, targets, HTTP, deployments, pods and PVC
+2026-12-17 22:14:05 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:14:20 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:14:35 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:14:50 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:15:05 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:15:20 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:15:35 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:15:50 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:16:05 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:16:20 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:16:35 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:16:50 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:17:05 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:17:20 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:17:35 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:17:50 MSK alerts [('FormatGuardBlockShare', 'firing')]
+2026-12-17 22:18:05 MSK alerts []
+Targets: 12 UP: 12
+[('audit-alert', 'audit-alert-65489f8b64-lzkv6', 'up'), ('ingestion', 'ingestion-7c464bc465-bg549', 'up'), ('schema-validator', 'schema-validator-5495dc6cc8-ql4x6', 'up'), ('format-guard', 'format-guard-668fdb7dbc-wnsj2', 'up'), ('storage-router', 'storage-router-d8f9b9664-6q9mk', 'up')]
+http://127.0.0.1:18080/login/ 200
+http://127.0.0.1:13000/api/health 200
+http://127.0.0.1:19090/-/ready 200
+Thu Dec 17 22:18:05 MSK 2026
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+audit-alert        1/1     1            1           82m
+format-guard       1/1     1            1           82m
+ingestion          1/1     1            1           82m
+schema-validator   1/1     1            1           82m
+storage-router     1/1     1            1           82m
+web                1/1     1            1           82m
+NAME                                READY   STATUS    RESTARTS   AGE
+audit-alert-65489f8b64-lzkv6        1/1     Running   0          82m
+format-guard-668fdb7dbc-wnsj2       1/1     Running   0          4m14s
+ingestion-7c464bc465-bg549          1/1     Running   0          82m
+minio-0                             1/1     Running   0          79m
+postgres-0                          1/1     Running   0          80m
+schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          80m
+storage-router-d8f9b9664-6q9mk      1/1     Running   0          82m
+web-5b8b769846-dhrch                1/1     Running   0          82m
+NAME                                     READY   STATUS    RESTARTS   AGE
+alertmanager-fg-stack-alertmanager-0     2/2     Running   0          69m
+fg-grafana-cfb7d88c5-8f29h               1/1     Running   0          40m
+fg-kube-state-metrics-5556cc867b-hr7kl   1/1     Running   0          69m
+fg-prometheus-node-exporter-m4b6h        1/1     Running   0          69m
+fg-stack-operator-55d7d58475-9bhv9       1/1     Running   0          69m
+prometheus-fg-stack-prometheus-0         2/2     Running   0          40m
+NAMESPACE      NAME                                                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+format-guard   data-minio-0                                                                 Bound    pvc-af25de32-6f30-4a27-9dea-734bc18cb671   2Gi        RWO            standard       <unset>                 82m
+format-guard   data-postgres-0                                                              Bound    pvc-3d914eab-09d7-49a6-9658-0fed08dc5d6d   2Gi        RWO            standard       <unset>                 82m
+monitoring     alertmanager-fg-stack-alertmanager-db-alertmanager-fg-stack-alertmanager-0   Bound    pvc-c18e130b-e1d5-4e82-b818-d4192bee9cab   256Mi      RWO            standard       <unset>                 69m
+monitoring     fg-grafana                                                                   Bound    pvc-107b7bf2-3d44-4558-9a48-6c70cc7238d1   512Mi      RWO            standard       <unset>                 69m
+monitoring     prometheus-fg-stack-prometheus-db-prometheus-fg-stack-prometheus-0           Bound    pvc-20f1db62-ed68-4aa1-ae50-1a0ce89e18de   2Gi        RWO            standard       <unset>                 69m
