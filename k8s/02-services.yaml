@@ -1,0 +1,141 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: format-guard
+spec:
+  selector:
+    app: postgres
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+  namespace: format-guard
+spec:
+  selector:
+    app: postgres
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 5432
+    targetPort: 5432
+  clusterIP: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: format-guard
+spec:
+  selector:
+    app: minio
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 9000
+    targetPort: 9000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-headless
+  namespace: format-guard
+spec:
+  selector:
+    app: minio
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 9000
+    targetPort: 9000
+  clusterIP: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit-alert
+  namespace: format-guard
+spec:
+  selector:
+    app: audit-alert
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-router
+  namespace: format-guard
+spec:
+  selector:
+    app: storage-router
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: schema-validator
+  namespace: format-guard
+spec:
+  selector:
+    app: schema-validator
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: format-guard
+  namespace: format-guard
+spec:
+  selector:
+    app: format-guard
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestion
+  namespace: format-guard
+spec:
+  selector:
+    app: ingestion
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: format-guard
+spec:
+  selector:
+    app: web
+  type: ClusterIP
+  ports:
+  - name: tcp
+    port: 8000
+    targetPort: 8000

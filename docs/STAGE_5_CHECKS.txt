@@ -1,0 +1,366 @@
+### 17.12.2026  macOS arm64
+sysctl hw.memsize hw.ncpu
+hw.memsize: 17179869184
+hw.ncpu: 8
+Docker Desktop 8 8319770624
+kubectl v1.36.1
+Helm: not found
+Minikube v1.39.0
+SHA256 78ad8f2f3b35a81e9c2501b1a65961c1521aa4c76fbbe1b5409053db49e29bcd
+
+### RUN_E2E=1 RUN_BROWSER=1 .venv/bin/python -m pytest -q --tb=short (integration stack)
+156 passed, 1 warning, 18 errors in 10.25s
+OSError: [Errno 48] Address already in use (127.0.0.1:8000)
+After docker compose stop web: 174 passed, 1 warning in 23.28s
+docker compose start web
+
+### .runtime/mk start -p format-guard --driver=docker --cpus=4 --memory=5120 --cni=calico --keep-context
+* [format-guard] minikube v1.39.0 on Darwin 26.6.2 (arm64)
+* Using the docker driver based on user configuration
+* Using Docker Desktop driver with root privileges
+* Starting "format-guard" primary control-plane node in "format-guard" cluster
+* Pulling base image v0.0.51 ...
+* Preparing Kubernetes v1.37.0 on containerd 2.3.4 ...
+* Configuring Calico (Container Networking Interface) ...
+* Verifying Kubernetes components...
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+* Enabled addons: storage-provisioner, default-storageclass
+* To connect to this cluster, use:  --context=format-guard
+
+### Initial snapshot: kubectl config current-context, minikube status, nodes, kube-system, Compose, images
+docker-desktop
+format-guard
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+NAME           STATUS     ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION            CONTAINER-RUNTIME
+format-guard   NotReady   control-plane   23s   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+NAME                                      READY   STATUS     RESTARTS   AGE
+calico-kube-controllers-db57f7644-mgwjt   0/1     Pending    0          14s
+calico-node-4jsfq                         0/1     Init:0/3   0          14s
+coredns-559f6c778d-gn4sr                  0/1     Pending    0          14s
+etcd-format-guard                         1/1     Running    0          21s
+kube-apiserver-format-guard               1/1     Running    0          21s
+kube-controller-manager-format-guard      1/1     Running    0          21s
+kube-proxy-p2hqn                          1/1     Running    0          14s
+kube-scheduler-format-guard               1/1     Running    0          21s
+storage-provisioner                       0/1     Pending    0          17s
+SERVICE <no value>
+audit-alert healthy
+format-guard healthy
+ingestion healthy
+minio healthy
+postgres healthy
+schema-validator healthy
+storage-router healthy
+web healthy
+docker.io/library/formatguard-web:stage5-v1
+docker.io/library/formatguard-storage-router:stage5-v1
+docker.io/library/formatguard-schema-validator:stage5-v1
+docker.io/library/formatguard-postgres:stage5-v1
+docker.io/library/formatguard-minio:stage5-v1
+docker.io/library/formatguard-ingestion:stage5-v1
+docker.io/library/formatguard-format-guard:stage5-v1
+docker.io/library/formatguard-audit-alert:stage5-v1
+
+### sh scripts/k8s_apply.sh
+node/format-guard condition met
+Waiting for daemon set "calico-node" rollout to finish: 0 of 1 updated pods are available...
+daemon set "calico-node" successfully rolled out
+Waiting for deployment "coredns" rollout to finish: 0 of 1 updated replicas are available...
+deployment "coredns" successfully rolled out
+namespace/format-guard created
+networkpolicy.networking.k8s.io/default-deny created
+networkpolicy.networking.k8s.io/dns created
+networkpolicy.networking.k8s.io/to-postgres created
+networkpolicy.networking.k8s.io/to-minio created
+networkpolicy.networking.k8s.io/to-audit-alert created
+networkpolicy.networking.k8s.io/from-audit-alert created
+networkpolicy.networking.k8s.io/to-storage-router created
+networkpolicy.networking.k8s.io/from-storage-router created
+networkpolicy.networking.k8s.io/to-schema-validator created
+networkpolicy.networking.k8s.io/from-schema-validator created
+networkpolicy.networking.k8s.io/to-format-guard created
+networkpolicy.networking.k8s.io/from-format-guard created
+networkpolicy.networking.k8s.io/to-ingestion created
+networkpolicy.networking.k8s.io/from-ingestion created
+networkpolicy.networking.k8s.io/from-web created
+service/postgres created
+service/postgres-headless created
+service/minio created
+service/minio-headless created
+service/audit-alert created
+service/storage-router created
+service/schema-validator created
+service/format-guard created
+service/ingestion created
+service/web created
+configmap/postgres created
+configmap/minio created
+configmap/storage-router created
+configmap/web created
+configmap/postgres-init created
+postgres Secret applied
+minio Secret applied
+audit-alert Secret applied
+storage-router Secret applied
+schema-validator Secret applied
+format-guard Secret applied
+ingestion Secret applied
+web Secret applied
+statefulset.apps/postgres created
+statefulset.apps/minio created
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+deployment.apps/audit-alert created
+deployment.apps/storage-router created
+deployment.apps/schema-validator created
+deployment.apps/format-guard created
+deployment.apps/ingestion created
+deployment.apps/web created
+Waiting for deployment "audit-alert" rollout to finish: 0 of 1 updated replicas are available...
+deployment "audit-alert" successfully rolled out
+Waiting for deployment "format-guard" rollout to finish: 0 of 1 updated replicas are available...
+deployment "format-guard" successfully rolled out
+deployment "ingestion" successfully rolled out
+deployment "schema-validator" successfully rolled out
+deployment "storage-router" successfully rolled out
+Waiting for deployment "web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "web" successfully rolled out
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/audit-alert-65489f8b64-lzkv6        1/1     Running   0          9s
+pod/format-guard-668fdb7dbc-b67d2       1/1     Running   0          9s
+pod/ingestion-7c464bc465-bg549          1/1     Running   0          9s
+pod/minio-0                             1/1     Running   0          22s
+pod/postgres-0                          1/1     Running   0          22s
+pod/schema-validator-5495dc6cc8-pn5xh   1/1     Running   0          9s
+pod/storage-router-d8f9b9664-6q9mk      1/1     Running   0          9s
+pod/web-5b8b769846-dhrch                1/1     Running   0          8s
+
+NAME                        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/audit-alert         ClusterIP   10.102.219.209   <none>        8000/TCP   24s
+service/format-guard        ClusterIP   10.107.90.15     <none>        8000/TCP   24s
+service/ingestion           ClusterIP   10.111.54.88     <none>        8000/TCP   24s
+service/minio               ClusterIP   10.110.238.161   <none>        9000/TCP   24s
+service/minio-headless      ClusterIP   None             <none>        9000/TCP   24s
+service/postgres            ClusterIP   10.109.195.40    <none>        5432/TCP   24s
+service/postgres-headless   ClusterIP   None             <none>        5432/TCP   24s
+service/schema-validator    ClusterIP   10.96.233.79     <none>        8000/TCP   24s
+service/storage-router      ClusterIP   10.108.150.130   <none>        8000/TCP   24s
+service/web                 ClusterIP   10.111.6.90      <none>        8000/TCP   24s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-minio-0      Bound    pvc-af25de32-6f30-4a27-9dea-734bc18cb671   2Gi        RWO            standard       <unset>                 22s
+persistentvolumeclaim/data-postgres-0   Bound    pvc-3d914eab-09d7-49a6-9658-0fed08dc5d6d   2Gi        RWO            standard       <unset>                 22s
+
+### kubectl --context=format-guard get nodes -o wide, kube-system pods, get --raw /api/v1/nodes/format-guard/proxy/metrics/probes (format-guard only)
+docker-desktop
+NAME           STATUS   ROLES           AGE     VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION            CONTAINER-RUNTIME
+format-guard   Ready    control-plane   6m19s   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+NAME                                      READY   STATUS    RESTARTS   AGE
+calico-kube-controllers-db57f7644-mgwjt   1/1     Running   0          6m10s
+calico-node-4jsfq                         1/1     Running   0          6m10s
+coredns-559f6c778d-gn4sr                  1/1     Running   0          6m10s
+etcd-format-guard                         1/1     Running   0          6m17s
+kube-apiserver-format-guard               1/1     Running   0          6m17s
+kube-controller-manager-format-guard      1/1     Running   0          6m17s
+kube-proxy-p2hqn                          1/1     Running   0          6m10s
+kube-scheduler-format-guard               1/1     Running   0          6m17s
+storage-provisioner                       1/1     Running   0          6m13s
+prober_probe_total{container="audit-alert",namespace="format-guard",pod="audit-alert-65489f8b64-lzkv6",pod_uid="c9528b98-3af6-4ec5-9890-19f82ed4b2c9",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="audit-alert",namespace="format-guard",pod="audit-alert-65489f8b64-lzkv6",pod_uid="c9528b98-3af6-4ec5-9890-19f82ed4b2c9",probe_type="Readiness",result="successful"} 8
+prober_probe_total{container="audit-alert",namespace="format-guard",pod="audit-alert-65489f8b64-lzkv6",pod_uid="c9528b98-3af6-4ec5-9890-19f82ed4b2c9",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="format-guard",namespace="format-guard",pod="format-guard-668fdb7dbc-b67d2",pod_uid="64dfddc5-0ca9-4f04-89bc-b24ce909c198",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="format-guard",namespace="format-guard",pod="format-guard-668fdb7dbc-b67d2",pod_uid="64dfddc5-0ca9-4f04-89bc-b24ce909c198",probe_type="Readiness",result="successful"} 8
+prober_probe_total{container="format-guard",namespace="format-guard",pod="format-guard-668fdb7dbc-b67d2",pod_uid="64dfddc5-0ca9-4f04-89bc-b24ce909c198",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="ingestion",namespace="format-guard",pod="ingestion-7c464bc465-bg549",pod_uid="f62c3f53-dc40-462b-a0de-59105a01fd3f",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="ingestion",namespace="format-guard",pod="ingestion-7c464bc465-bg549",pod_uid="f62c3f53-dc40-462b-a0de-59105a01fd3f",probe_type="Readiness",result="successful"} 8
+prober_probe_total{container="ingestion",namespace="format-guard",pod="ingestion-7c464bc465-bg549",pod_uid="f62c3f53-dc40-462b-a0de-59105a01fd3f",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="minio",namespace="format-guard",pod="minio-0",pod_uid="683eb2b9-f755-4dbc-bd3e-0655b03985dd",probe_type="Liveness",result="successful"} 3
+prober_probe_total{container="minio",namespace="format-guard",pod="minio-0",pod_uid="683eb2b9-f755-4dbc-bd3e-0655b03985dd",probe_type="Readiness",result="successful"} 9
+prober_probe_total{container="minio",namespace="format-guard",pod="minio-0",pod_uid="683eb2b9-f755-4dbc-bd3e-0655b03985dd",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="postgres",namespace="format-guard",pod="postgres-0",pod_uid="de57fbef-30ec-4332-8aa9-a7160ceec503",probe_type="Liveness",result="successful"} 3
+prober_probe_total{container="postgres",namespace="format-guard",pod="postgres-0",pod_uid="de57fbef-30ec-4332-8aa9-a7160ceec503",probe_type="Readiness",result="successful"} 10
+prober_probe_total{container="postgres",namespace="format-guard",pod="postgres-0",pod_uid="de57fbef-30ec-4332-8aa9-a7160ceec503",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="schema-validator",namespace="format-guard",pod="schema-validator-5495dc6cc8-pn5xh",pod_uid="829f62f0-3614-4f7b-9a04-7520a62fde1b",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="schema-validator",namespace="format-guard",pod="schema-validator-5495dc6cc8-pn5xh",pod_uid="829f62f0-3614-4f7b-9a04-7520a62fde1b",probe_type="Readiness",result="successful"} 8
+prober_probe_total{container="schema-validator",namespace="format-guard",pod="schema-validator-5495dc6cc8-pn5xh",pod_uid="829f62f0-3614-4f7b-9a04-7520a62fde1b",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="storage-router",namespace="format-guard",pod="storage-router-d8f9b9664-6q9mk",pod_uid="4de0f694-60a3-43d3-93d4-0e3da27d0dc5",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="storage-router",namespace="format-guard",pod="storage-router-d8f9b9664-6q9mk",pod_uid="4de0f694-60a3-43d3-93d4-0e3da27d0dc5",probe_type="Readiness",result="successful"} 8
+prober_probe_total{container="storage-router",namespace="format-guard",pod="storage-router-d8f9b9664-6q9mk",pod_uid="4de0f694-60a3-43d3-93d4-0e3da27d0dc5",probe_type="Startup",result="successful"} 1
+prober_probe_total{container="web",namespace="format-guard",pod="web-5b8b769846-dhrch",pod_uid="7f4a13bf-a175-49f0-af58-f919729e4c88",probe_type="Liveness",result="successful"} 2
+prober_probe_total{container="web",namespace="format-guard",pod="web-5b8b769846-dhrch",pod_uid="7f4a13bf-a175-49f0-af58-f919729e4c88",probe_type="Readiness",result="successful"} 7
+prober_probe_total{container="web",namespace="format-guard",pod="web-5b8b769846-dhrch",pod_uid="7f4a13bf-a175-49f0-af58-f919729e4c88",probe_type="Startup",result="failed"} 1
+prober_probe_total{container="web",namespace="format-guard",pod="web-5b8b769846-dhrch",pod_uid="7f4a13bf-a175-49f0-af58-f919729e4c88",probe_type="Startup",result="successful"} 1
+
+### kubectl --context=format-guard -n format-guard port-forward --address 127.0.0.1 service/web 18080:8000
+Forwarding from 127.0.0.1:18080 -> 8000
+
+### .venv/bin/python -u scripts/check_k8s.py
+NAME           STATUS   ROLES           AGE    VERSION
+format-guard   Ready    control-plane   6m8s   v1.37.0
+NAME           STATUS   AGE
+format-guard   Active   45s
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/audit-alert-65489f8b64-lzkv6        1/1     Running   0          31s
+pod/format-guard-668fdb7dbc-b67d2       1/1     Running   0          31s
+pod/ingestion-7c464bc465-bg549          1/1     Running   0          31s
+pod/minio-0                             1/1     Running   0          44s
+pod/postgres-0                          1/1     Running   0          44s
+pod/schema-validator-5495dc6cc8-pn5xh   1/1     Running   0          31s
+pod/storage-router-d8f9b9664-6q9mk      1/1     Running   0          31s
+pod/web-5b8b769846-dhrch                1/1     Running   0          30s
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/audit-alert        1/1     1            1           31s
+deployment.apps/format-guard       1/1     1            1           31s
+deployment.apps/ingestion          1/1     1            1           31s
+deployment.apps/schema-validator   1/1     1            1           31s
+deployment.apps/storage-router     1/1     1            1           31s
+deployment.apps/web                1/1     1            1           31s
+
+NAME                        READY   AGE
+statefulset.apps/minio      1/1     44s
+statefulset.apps/postgres   1/1     44s
+
+NAME                        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/audit-alert         ClusterIP   10.102.219.209   <none>        8000/TCP   46s
+service/format-guard        ClusterIP   10.107.90.15     <none>        8000/TCP   46s
+service/ingestion           ClusterIP   10.111.54.88     <none>        8000/TCP   46s
+service/minio               ClusterIP   10.110.238.161   <none>        9000/TCP   46s
+service/minio-headless      ClusterIP   None             <none>        9000/TCP   46s
+service/postgres            ClusterIP   10.109.195.40    <none>        5432/TCP   46s
+service/postgres-headless   ClusterIP   None             <none>        5432/TCP   46s
+service/schema-validator    ClusterIP   10.96.233.79     <none>        8000/TCP   46s
+service/storage-router      ClusterIP   10.108.150.130   <none>        8000/TCP   46s
+service/web                 ClusterIP   10.111.6.90      <none>        8000/TCP   46s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-minio-0      Bound    pvc-af25de32-6f30-4a27-9dea-734bc18cb671   2Gi        RWO            standard       <unset>                 44s
+persistentvolumeclaim/data-postgres-0   Bound    pvc-3d914eab-09d7-49a6-9658-0fed08dc5d6d   2Gi        RWO            standard       <unset>                 44s
+
+NAME                                                    POD-SELECTOR                                                                      AGE
+networkpolicy.networking.k8s.io/default-deny            <none>                                                                            46s
+networkpolicy.networking.k8s.io/dns                     app in (audit-alert,format-guard,ingestion,schema-validator,storage-router,web)   46s
+networkpolicy.networking.k8s.io/from-audit-alert        app=audit-alert                                                                   46s
+networkpolicy.networking.k8s.io/from-format-guard       app=format-guard                                                                  46s
+networkpolicy.networking.k8s.io/from-ingestion          app=ingestion                                                                     46s
+networkpolicy.networking.k8s.io/from-schema-validator   app=schema-validator                                                              46s
+networkpolicy.networking.k8s.io/from-storage-router     app=storage-router                                                                46s
+networkpolicy.networking.k8s.io/from-web                app=web                                                                           46s
+networkpolicy.networking.k8s.io/to-audit-alert          app=audit-alert                                                                   46s
+networkpolicy.networking.k8s.io/to-format-guard         app=format-guard                                                                  46s
+networkpolicy.networking.k8s.io/to-ingestion            app=ingestion                                                                     46s
+networkpolicy.networking.k8s.io/to-minio                app=minio                                                                         46s
+networkpolicy.networking.k8s.io/to-postgres             app=postgres                                                                      46s
+networkpolicy.networking.k8s.io/to-schema-validator     app=schema-validator                                                              46s
+networkpolicy.networking.k8s.io/to-storage-router       app=storage-router                                                                46s
+format-guard 1 ['format-guard-668fdb7dbc-b67d2']
+schema-validator 1 ['schema-validator-5495dc6cc8-pn5xh']
+ingestion health and metrics OK
+format-guard health and metrics OK
+schema-validator health and metrics OK
+storage-router health and metrics OK
+audit-alert health and metrics OK
+unauthenticated route 401
+storage-router minio 9000 connected
+web postgres 5432 connected
+web minio 9000 timeout
+ingestion postgres 5432 timeout
+format-guard minio 9000 timeout
+audit-alert ingestion 8000 timeout
+TC-01 JSON MATCH VALID
+88c7003c-76f4-4884-a8bd-9e8d385e4b4a MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+TC-02 XML BLOCK NOT_RUN
+87b85fb3-e565-4b82-b693-de49daeefe2a QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+TC-03 None BLOCK NOT_RUN
+52918f92-1ef6-4711-bedf-1513a68a4b00 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+TC-04 JSON MATCH INVALID
+dce73c2f-f2ad-4bc5-99d6-e1634f4e523a QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-05 upstream 403, PostgreSQL alert +1, rules unchanged
+deployment.apps/format-guard scaled
+format-guard 0 []
+format-guard 503 BLOCK
+c8f089f4-ea5f-44f4-9da3-f1ecd455c5a6 NONE bucket contents and receipt OK, audit rows 2 sha256 -
+deployment.apps/format-guard scaled
+format-guard 1 ['format-guard-668fdb7dbc-8vxs8']
+deployment.apps/schema-validator scaled
+schema-validator 0 []
+schema-validator 503 BLOCK
+3f262b47-dade-49bf-8936-8386461b9f45 NONE bucket contents and receipt OK, audit rows 3 sha256 -
+deployment.apps/schema-validator scaled
+schema-validator 1 ['schema-validator-5495dc6cc8-ql4x6']
+deployment.apps/format-guard scaled
+format-guard 3 ['format-guard-668fdb7dbc-8vxs8', 'format-guard-668fdb7dbc-97thl', 'format-guard-668fdb7dbc-vf84x']
+TC-01 JSON MATCH VALID
+15c57bbb-cb1d-4bc0-9276-5ed63f12d617 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+pod "format-guard-668fdb7dbc-8vxs8" deleted from format-guard namespace
+format-guard 3 ['format-guard-668fdb7dbc-97thl', 'format-guard-668fdb7dbc-lz8bz', 'format-guard-668fdb7dbc-vf84x']
+replacement {'format-guard-668fdb7dbc-lz8bz'}
+TC-01 JSON MATCH VALID
+b6978f11-f5b9-4995-86ff-d4c6aed4c2d7 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+deployment.apps/format-guard scaled
+format-guard 1 ['format-guard-668fdb7dbc-vf84x']
+statefulset.apps/postgres restarted
+Waiting for partitioned roll out to finish: 0 out of 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+statefulset.apps/minio restarted
+Waiting for partitioned roll out to finish: 0 out of 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+88c7003c-76f4-4884-a8bd-9e8d385e4b4a MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+87b85fb3-e565-4b82-b693-de49daeefe2a QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 bb7255e9ad39a67ba1707f8b758d117a62ed044a2d8acb5b2e53be9f1fed1fd6
+52918f92-1ef6-4711-bedf-1513a68a4b00 QUARANTINE bucket contents and receipt OK, audit rows 4 sha256 c435af365cf8381df4fa571ad80b793262f399b9cc03d6e73a30a69628977d14
+dce73c2f-f2ad-4bc5-99d6-e1634f4e523a QUARANTINE bucket contents and receipt OK, audit rows 5 sha256 38d17786a590ffb0600bce5291b7a7697ad7efcacda49ad6cc36fdfb987d5eef
+TC-01 JSON MATCH VALID
+c0d82835-ccaf-483b-b216-47173dd67731 MAIN bucket contents and receipt OK, audit rows 5 sha256 014a3243c3fc1c8470dad6505f4b1003333ca3b8e6c62544c7271f384b6be10d
+Persistence OK
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/audit-alert-65489f8b64-lzkv6        1/1     Running   0          2m32s
+pod/format-guard-668fdb7dbc-vf84x       1/1     Running   0          45s
+pod/ingestion-7c464bc465-bg549          1/1     Running   0          2m32s
+pod/minio-0                             1/1     Running   0          21s
+pod/postgres-0                          1/1     Running   0          28s
+pod/schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          54s
+pod/storage-router-d8f9b9664-6q9mk      1/1     Running   0          2m32s
+pod/web-5b8b769846-dhrch                1/1     Running   0          2m31s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-minio-0      Bound    pvc-af25de32-6f30-4a27-9dea-734bc18cb671   2Gi        RWO            standard       <unset>                 2m45s
+persistentvolumeclaim/data-postgres-0   Bound    pvc-3d914eab-09d7-49a6-9658-0fed08dc5d6d   2Gi        RWO            standard       <unset>                 2m45s
+
+### Final: kubectl --context=format-guard -n format-guard get deploy,sts / pods -o wide / pvc, kubectl config current-context
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/audit-alert        1/1     1            1           2m52s
+deployment.apps/format-guard       1/1     1            1           2m52s
+deployment.apps/ingestion          1/1     1            1           2m52s
+deployment.apps/schema-validator   1/1     1            1           2m52s
+deployment.apps/storage-router     1/1     1            1           2m52s
+deployment.apps/web                1/1     1            1           2m52s
+
+NAME                        READY   AGE
+statefulset.apps/minio      1/1     3m5s
+statefulset.apps/postgres   1/1     3m5s
+NAME                                READY   STATUS    RESTARTS   AGE     IP              NODE           NOMINATED NODE   READINESS GATES
+audit-alert-65489f8b64-lzkv6        1/1     Running   0          2m52s   10.244.126.72   format-guard   <none>           <none>
+format-guard-668fdb7dbc-vf84x       1/1     Running   0          65s     10.244.126.78   format-guard   <none>           <none>
+ingestion-7c464bc465-bg549          1/1     Running   0          2m52s   10.244.126.73   format-guard   <none>           <none>
+minio-0                             1/1     Running   0          41s     10.244.126.81   format-guard   <none>           <none>
+postgres-0                          1/1     Running   0          48s     10.244.126.80   format-guard   <none>           <none>
+schema-validator-5495dc6cc8-ql4x6   1/1     Running   0          74s     10.244.126.76   format-guard   <none>           <none>
+storage-router-d8f9b9664-6q9mk      1/1     Running   0          2m52s   10.244.126.69   format-guard   <none>           <none>
+web-5b8b769846-dhrch                1/1     Running   0          2m51s   10.244.126.74   format-guard   <none>           <none>
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-minio-0      Bound    pvc-af25de32-6f30-4a27-9dea-734bc18cb671   2Gi        RWO            standard       <unset>                 3m5s
+data-postgres-0   Bound    pvc-3d914eab-09d7-49a6-9658-0fed08dc5d6d   2Gi        RWO            standard       <unset>                 3m5s
+docker-desktop

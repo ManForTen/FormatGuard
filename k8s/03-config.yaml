@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres
+  namespace: format-guard
+data:
+  POSTGRES_DB: formatguard
+  PGDATA: /var/lib/postgresql/data/pgdata
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minio
+  namespace: format-guard
+data:
+  MINIO_ROOT_USER: fg-owner
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: storage-router
+  namespace: format-guard
+data:
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ACCESS_KEY: fg-router
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web
+  namespace: format-guard
+data:
+  INGESTION_URL: http://ingestion:8000
+  GUARD_URL: http://format-guard:8000
+  VALIDATOR_URL: http://schema-validator:8000
+  AUDIT_URL: http://audit-alert:8000
+  ROUTER_URL: http://storage-router:8000

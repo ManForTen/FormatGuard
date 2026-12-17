@@ -1,0 +1,504 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-alert
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: audit-alert
+  template:
+    metadata:
+      labels:
+        app: audit-alert
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: audit-alert
+        image: formatguard-audit-alert:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: audit-alert
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+      initContainers:
+      - name: wait-for-db
+        image: formatguard-audit-alert:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        command:
+        - python
+        - -c
+        - "import socket,time\nwhile True:\n    try:\n        socket.create_connection(('postgres',5432),2).close()\n\
+          \        break\n    except OSError:\n        time.sleep(2)"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-router
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-router
+  template:
+    metadata:
+      labels:
+        app: storage-router
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: storage-router
+        image: formatguard-storage-router:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: storage-router
+        - configMapRef:
+            name: storage-router
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+      initContainers:
+      - name: wait-for-db
+        image: formatguard-storage-router:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        command:
+        - python
+        - -c
+        - "import socket,time\nwhile True:\n    try:\n        socket.create_connection(('postgres',5432),2).close()\n\
+          \        break\n    except OSError:\n        time.sleep(2)"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: schema-validator
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: schema-validator
+  template:
+    metadata:
+      labels:
+        app: schema-validator
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: schema-validator
+        image: formatguard-schema-validator:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: schema-validator
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+      initContainers:
+      - name: wait-for-db
+        image: formatguard-schema-validator:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        command:
+        - python
+        - -c
+        - "import socket,time\nwhile True:\n    try:\n        socket.create_connection(('postgres',5432),2).close()\n\
+          \        break\n    except OSError:\n        time.sleep(2)"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: format-guard
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: format-guard
+  template:
+    metadata:
+      labels:
+        app: format-guard
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: format-guard
+        image: formatguard-format-guard:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: format-guard
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestion
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ingestion
+  template:
+    metadata:
+      labels:
+        app: ingestion
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ingestion
+        image: formatguard-ingestion:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: ingestion
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: format-guard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: formatguard-web:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 384Mi
+        envFrom:
+        - secretRef:
+            name: web
+        - configMapRef:
+            name: web
+        ports:
+        - containerPort: 8000
+        startupProbe:
+          httpGet:
+            path: /login/
+            port: 8000
+            httpHeaders:
+            - name: Host
+              value: localhost
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 45
+        readinessProbe:
+          httpGet:
+            path: /login/
+            port: 8000
+            httpHeaders:
+            - name: Host
+              value: localhost
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /login/
+            port: 8000
+            httpHeaders:
+            - name: Host
+              value: localhost
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 4
+      initContainers:
+      - name: wait-for-db
+        image: formatguard-web:stage5-v1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 75m
+            memory: 96Mi
+          limits:
+            cpu: 750m
+            memory: 384Mi
+        command:
+        - python
+        - -c
+        - "import socket,time\nwhile True:\n    try:\n        socket.create_connection(('postgres',5432),2).close()\n\
+          \        break\n    except OSError:\n        time.sleep(2)"
