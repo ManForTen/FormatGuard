@@ -1,0 +1,74 @@
+pytest {'tests': '174', 'failures': '0', 'errors': '0', 'skipped': '0', 'time': '24.865'}
+
+Image formatguard-audit-alert Built
+Image formatguard-minio Built
+Image formatguard-storage-router Built
+Image formatguard-schema-validator Built
+Image formatguard-format-guard Built
+Image formatguard-ingestion Built
+Image formatguard-web Built
+
+8 healthy, only web published on loopback, 6 non-root, 5 health/metrics OK, direct route 401
+TC-01 b57f7917-592a-4267-9290-08baaff8338e MATCH VALID MAIN SHA-256 OK, opposite bucket absent
+TC-02 af6a6f36-66fd-4067-9236-bdcb7a7bc85f BLOCK NOT_RUN QUARANTINE SHA-256 OK, opposite bucket absent
+TC-03 6a206930-a119-415a-8193-6e319088bd38 BLOCK NOT_RUN QUARANTINE SHA-256 OK, opposite bucket absent
+TC-04 a1a1d467-43e7-4989-ba6e-bcbb548b3957 MATCH INVALID QUARANTINE SHA-256 OK, opposite bucket absent
+TC-05 upstream 403, PostgreSQL alert +1, rules unchanged
+format-guard stopped 7eb03062-f59a-4ceb-bf1e-a79a69b99a09 503 BLOCK, both buckets absent
+schema-validator stopped 8a6feed8-153a-44fa-a87d-19ffacbe627d 503 BLOCK, both buckets absent
+8 healthy, only web published on loopback, 6 non-root, 5 health/metrics OK, direct route 401
+Restart OK: 4 objects, receipts, audit, rules and Django session persisted
+
+
+$ docker compose version …
+Docker Compose version v5.5.1
+
+$ docker compose ps …
+SERVICE            IMAGE                          STATUS                   PORTS
+audit-alert        formatguard-audit-alert        Up 6 minutes (healthy)
+format-guard       formatguard-format-guard       Up 6 minutes (healthy)
+ingestion          formatguard-ingestion          Up 6 minutes (healthy)
+minio              formatguard-minio              Up 6 minutes (healthy)
+postgres           postgres:16-alpine             Up 6 minutes (healthy)   5432/tcp
+schema-validator   formatguard-schema-validator   Up 6 minutes (healthy)
+storage-router     formatguard-storage-router     Up 6 minutes (healthy)
+web                formatguard-web                Up 6 minutes (healthy)   127.0.0.1:8000->8000/tcp
+
+$ docker network ls …
+NETWORK ID     NAME                   DRIVER    SCOPE
+357d5e0b8bcc   formatguard_api        bridge    local
+66839d5cec23   formatguard_db         bridge    local
+b0d9c1f3e51d   formatguard_frontend   bridge    local
+d2023ec62d87   formatguard_objects    bridge    local
+
+$ docker volume ls …
+DRIVER    VOLUME NAME
+local     formatguard_minio-data
+local     formatguard_postgres-data
+
+$ docker inspect --format …
+/formatguard-audit-alert-1 {} formatguard_api formatguard_db
+/formatguard-format-guard-1 {} formatguard_api
+/formatguard-ingestion-1 {} formatguard_api
+/formatguard-minio-1 {} formatguard_objects
+/formatguard-postgres-1 {} formatguard_db
+/formatguard-schema-validator-1 {} formatguard_api formatguard_db
+/formatguard-storage-router-1 {} formatguard_api formatguard_db formatguard_objects
+/formatguard-web-1 {"8000/tcp":[{"HostIp":"127.0.0.1","HostPort":"8000"}]} formatguard_api formatguard_db formatguard_frontend
+
+$ docker compose exec …
+minio version RELEASE.2025-04-22T22-12-26Z (commit-id=0d7408fc9969caf07de6a8c3a84f9fbb10a6739e)
+Runtime: go1.24.13 linux/arm64
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+Copyright: 2015-0000 MinIO, Inc.
+
+$ docker stats --no-stream …
+NAME                             CPU %     MEM USAGE / LIMIT
+formatguard-audit-alert-1        0.27%     47.34MiB / 7.748GiB
+formatguard-format-guard-1       0.22%     39.11MiB / 7.748GiB
+formatguard-ingestion-1          0.46%     47.07MiB / 7.748GiB
+formatguard-minio-1              0.00%     125.1MiB / 7.748GiB
+formatguard-postgres-1           0.05%     21.25MiB / 7.748GiB
+formatguard-schema-validator-1   0.42%     51.09MiB / 7.748GiB
+formatguard-storage-router-1     0.35%     52.66MiB / 7.748GiB
+formatguard-web-1                25.02%    63.11MiB / 7.748GiB

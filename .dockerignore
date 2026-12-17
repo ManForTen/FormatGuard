@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!services/
+!services/**
+!shared/
+!shared/**
+!web/
+!web/**
+!demo/
+!demo/tc0*
+!docker/
+!docker/web.sh
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.log
+**/.gitkeep

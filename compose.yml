@@ -1,0 +1,160 @@
+name: formatguard
+x-app: &app
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 45s
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [api]
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks: [db]
+    environment:
+      POSTGRES_DB: formatguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init_compose_env.py}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?Run scripts/init_compose_env.py}
+      VALIDATOR_DB_PASSWORD: ${VALIDATOR_DB_PASSWORD:?Run scripts/init_compose_env.py}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?Run scripts/init_compose_env.py}
+      ROUTER_DB_PASSWORD: ${ROUTER_DB_PASSWORD:?Run scripts/init_compose_env.py}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "formatguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  minio:
+    build: ./docker/minio
+    restart: unless-stopped
+    networks: [objects]
+    volumes: [minio-data:/data]
+    tmpfs: [/tmp]
+    environment:
+      MINIO_ROOT_USER: fg-owner
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run scripts/init_compose_env.py}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Run scripts/init_compose_env.py}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/minio/health/ready', timeout=2)"
+          && (test -f /tmp/configured || (setup && touch /tmp/configured))
+      interval: 8s
+      timeout: 12s
+      retries: 10
+  audit-alert:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/audit_alert/Dockerfile
+    networks: [api, db]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      GUARD_AUDIT_TOKEN: ${GUARD_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      INGESTION_AUDIT_TOKEN: ${INGESTION_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      VALIDATOR_AUDIT_TOKEN: ${VALIDATOR_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      ROUTER_AUDIT_TOKEN: ${ROUTER_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      AUDIT_READ_TOKEN: ${AUDIT_READ_TOKEN:?Run scripts/init_compose_env.py}
+      DATABASE_URL: postgresql://fg_audit:${AUDIT_DB_PASSWORD:?Run scripts/init_compose_env.py}@postgres:5432/formatguard
+  storage-router:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/storage_router/Dockerfile
+    networks: [api, db, objects]
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      audit-alert: {condition: service_healthy}
+    environment:
+      GUARD_SIGNING_KEY: ${GUARD_SIGNING_KEY:?Run scripts/init_compose_env.py}
+      VALIDATOR_SIGNING_KEY: ${VALIDATOR_SIGNING_KEY:?Run scripts/init_compose_env.py}
+      GUARD_ROUTER_TOKEN: ${GUARD_ROUTER_TOKEN:?Run scripts/init_compose_env.py}
+      VALIDATOR_ROUTER_TOKEN: ${VALIDATOR_ROUTER_TOKEN:?Run scripts/init_compose_env.py}
+      ROUTER_READ_TOKEN: ${ROUTER_READ_TOKEN:?Run scripts/init_compose_env.py}
+      ROUTER_AUDIT_TOKEN: ${ROUTER_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Run scripts/init_compose_env.py}
+      DATABASE_URL: postgresql://fg_router:${ROUTER_DB_PASSWORD:?Run scripts/init_compose_env.py}@postgres:5432/formatguard
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: fg-router
+  schema-validator:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/schema_validator/Dockerfile
+    networks: [api, db]
+    depends_on:
+      postgres: {condition: service_healthy}
+      storage-router: {condition: service_healthy}
+    environment:
+      GUARD_SIGNING_KEY: ${GUARD_SIGNING_KEY:?Run scripts/init_compose_env.py}
+      VALIDATOR_SIGNING_KEY: ${VALIDATOR_SIGNING_KEY:?Run scripts/init_compose_env.py}
+      GUARD_VALIDATOR_TOKEN: ${GUARD_VALIDATOR_TOKEN:?Run scripts/init_compose_env.py}
+      RULES_ADMIN_TOKEN: ${RULES_ADMIN_TOKEN:?Run scripts/init_compose_env.py}
+      RULES_READ_TOKEN: ${RULES_READ_TOKEN:?Run scripts/init_compose_env.py}
+      VALIDATOR_ROUTER_TOKEN: ${VALIDATOR_ROUTER_TOKEN:?Run scripts/init_compose_env.py}
+      VALIDATOR_AUDIT_TOKEN: ${VALIDATOR_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      DATABASE_URL: postgresql://fg_validator:${VALIDATOR_DB_PASSWORD:?Run scripts/init_compose_env.py}@postgres:5432/formatguard
+  format-guard:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/format_guard/Dockerfile
+    depends_on:
+      schema-validator: {condition: service_healthy}
+    environment:
+      INGESTION_GUARD_TOKEN: ${INGESTION_GUARD_TOKEN:?Run scripts/init_compose_env.py}
+      GUARD_VALIDATOR_TOKEN: ${GUARD_VALIDATOR_TOKEN:?Run scripts/init_compose_env.py}
+      GUARD_ROUTER_TOKEN: ${GUARD_ROUTER_TOKEN:?Run scripts/init_compose_env.py}
+      GUARD_AUDIT_TOKEN: ${GUARD_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      GUARD_SIGNING_KEY: ${GUARD_SIGNING_KEY:?Run scripts/init_compose_env.py}
+  ingestion:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/ingestion/Dockerfile
+    depends_on:
+      format-guard: {condition: service_healthy}
+    environment:
+      APP_USER_TOKEN: ${APP_USER_TOKEN:?Run scripts/init_compose_env.py}
+      APP_ADMIN_TOKEN: ${APP_ADMIN_TOKEN:?Run scripts/init_compose_env.py}
+      INGESTION_GUARD_TOKEN: ${INGESTION_GUARD_TOKEN:?Run scripts/init_compose_env.py}
+      INGESTION_AUDIT_TOKEN: ${INGESTION_AUDIT_TOKEN:?Run scripts/init_compose_env.py}
+      AUDIT_READ_TOKEN: ${AUDIT_READ_TOKEN:?Run scripts/init_compose_env.py}
+      ROUTER_READ_TOKEN: ${ROUTER_READ_TOKEN:?Run scripts/init_compose_env.py}
+      RULES_ADMIN_TOKEN: ${RULES_ADMIN_TOKEN:?Run scripts/init_compose_env.py}
+      RULES_READ_TOKEN: ${RULES_READ_TOKEN:?Run scripts/init_compose_env.py}
+  web:
+    <<: *app
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    networks: [api, db, frontend]
+    ports: ["127.0.0.1:${WEB_PORT:-8000}:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      ingestion: {condition: service_healthy}
+    environment:
+      APP_USER_TOKEN: ${APP_USER_TOKEN:?Run scripts/init_compose_env.py}
+      APP_ADMIN_TOKEN: ${APP_ADMIN_TOKEN:?Run scripts/init_compose_env.py}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run scripts/init_compose_env.py}
+      WEB_USER_PASSWORD: ${WEB_USER_PASSWORD:?Run scripts/init_compose_env.py}
+      WEB_ADMIN_PASSWORD: ${WEB_ADMIN_PASSWORD:?Run scripts/init_compose_env.py}
+      WEB_DATABASE_URL: postgresql://fg_web:${WEB_DB_PASSWORD:?Run scripts/init_compose_env.py}@postgres:5432/formatguard
+      INGESTION_URL: http://ingestion:8000
+      GUARD_URL: http://format-guard:8000
+      VALIDATOR_URL: http://schema-validator:8000
+      AUDIT_URL: http://audit-alert:8000
+      ROUTER_URL: http://storage-router:8000
+volumes:
+  postgres-data:
+  minio-data:
+networks:
+  frontend: {}
+  api: {internal: true}
+  db: {internal: true}
+  objects: {internal: true}
